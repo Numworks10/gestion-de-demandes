@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LYKYD - Logiciel de Gestion de Courrier</title>
+    <link rel="icon" href="/img/Logo lykyd.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body class="bg-white">
+    <div id="scroll-progress"></div>
+    <div id="app" v-cloak>
+
+        <nav class="bg-white shadow-md sticky top-0 z-50 transition-all duration-300" :class="{'bg-opacity-95 backdrop-blur-sm shadow-lg': scrolled}">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <div class="flex items-center">
+                <a href="#home" @click.prevent="scrollTo('home')" class="nav-logo">
+                             <img src="/img/Logo lykyd.png" alt="LYKYD" class="h-14 w-auto">
+                </a>
+                    </div>
+                    <div class="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-6 flex-nowrap">
+                <a v-for="link in navLinks" :href="link.href" 
+                           class="nav-link text-gray-800 font-medium hover:text-darkblue transition duration-300 dynamic-element px-2 sm:px-3 py-1 text-sm"
+                   :class="{'active-nav-link': activeSection === link.id}"
+                   @click.prevent="scrollTo(link.id)">
+                   {{ link.text }}
+                </a>
+                        <a href="#contact" class="hidden lg:inline-flex bg-darkblue text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition duration-300 transform hover:scale-[1.03] shadow-md pulse-hover dynamic-element"
+                           @click.prevent="scrollTo('contact')">
+                           Contactez-nous
+                        </a>
+                    </div>
+                    <button class="md:hidden text-gray-800 dynamic-element" @click="toggleMenu">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+                </div>
+            </div>
+            
+            <transition
+                enter-active-class="transition ease-out duration-100 transform"
+                enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition ease-in duration-75 transform"
+                leave-from-class="opacity-100 scale-100"
+                leave-to-class="opacity-0 scale-95">
+                <div class="md:hidden bg-white shadow-lg" v-if="mobileMenuOpen">
+                    <div class="px-2 pt-2 pb-3 space-y-1">
+                        <a v-for="link in navLinks" :href="link.href" 
+                           class="block px-3 py-2 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100 hover:text-darkblue transition dynamic-element"
+                           @click.prevent="scrollTo(link.id, true)">
+                           {{ link.text }}
+                        </a>
+                        <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-white bg-darkblue hover:bg-opacity-90 transition dynamic-element mt-2"
+                           @click.prevent="scrollTo('contact', true)">
+                           Contactez-nous
+                        </a>
+                    </div>
+                </div>
+            </transition>
+        </nav>
+
+                 <!-- Hero Section -->
+        <section id="home" class="hero-bg text-white min-h-[70vh] flex items-center relative overflow-hidden">
+            <!-- Flux d'enveloppes -->
+            <div id="mail-stream"></div>
+            <!-- Éléments animés en arrière-plan -->
+            <div v-for="i in 12" :key="i" 
+                 class="absolute rounded-full opacity-10 continuous-float floating-element dynamic-element"
+                 :class="i % 2 === 0 ? 'bg-darkblue' : 'bg-primary'"
+                 :style="`
+                    width: ${Math.random() * 8 + 4}rem;
+                    height: ${Math.random() * 8 + 4}rem;
+                    top: ${Math.random() * 100}%;
+                    left: ${Math.random() * 100}%;
+                                         animation-delay: ${i * 0.02}s;
+                     animation-duration: ${Math.random() * 2 + 1}s
+                 `">
+            </div>
+            
+            <div class="container mx-auto px-8 text-center relative z-10">
+                <h1 class="text-5xl md:text-6xl font-bold mb-2 leading-tight">
+                    <div class="main-logo inline-block">
+                                                 <span class="main-logo-text logo-L dynamic-element" style="animation-delay: 0.01s">L</span>
+                         <span class="main-logo-text logo-Y1 dynamic-element" style="animation-delay: 0.02s">Y</span>
+                         <span class="main-logo-text logo-K dynamic-element" style="animation-delay: 0.03s">K</span>
+                         <span class="main-logo-text logo-Y2 dynamic-element" style="animation-delay: 0.04s">Y</span>
+                         <span class="main-logo-text logo-D dynamic-element relative" style="animation-delay: 0.05s">
+                            D
+                            <span class="connection-line"></span>
+                            <i class="send-icon fas fa-paper-plane"></i>
+                        </span>
+                    </div>
+                </h1>
+                <h2 class="text-2xl md:text-3xl font-semibold text-white dynamic-element" style="animation-delay: 0.06s">
+                    <span id="typed-subtitle"></span><span class="typed-caret"></span>
+                </h2>
+                
+                <!-- Notification nouveaux messages -->
+                <div class="hero-badge dynamic-element" style="animation-delay: 0.065s">
+                    <i class="fas fa-envelope"></i>
+                    <span>+12 nouveaux messages</span>
+                </div>
+                
+                <!-- Pipeline Réception -> Traitement -> Archivage -->
+                <div class="hero-pipeline dynamic-element" style="animation-delay: 0.07s">
+                    <div class="pipeline-step"><i class="fas fa-inbox"></i><span>Réception</span></div>
+                    <div class="pipeline-connector"><div class="pipeline-dot"></div></div>
+                    <div class="pipeline-step"><i class="fas fa-cogs"></i><span>Traitement</span></div>
+                    <div class="pipeline-connector"><div class="pipeline-dot"></div></div>
+                    <div class="pipeline-step"><i class="fas fa-archive"></i><span>Archivage</span></div>
+                </div>
+                 <p class="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-gray-200 dynamic-element" style="animation-delay: 0.08s">Solution digitale pour la gestion et le suivi interne du courrier dans les administrations et entreprises</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <button @click="scrollTo('contact')" data-magnetic="true" class="cta-demo btn-ripple bg-gradient-to-r from-darkblue to-primary hover:from-primary hover:to-darkblue text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.05] shadow-lg hover:shadow-xl glow-effect dynamic-element" style="animation-delay: 0.09s">
+                            Demander une démo <i class="ml-2 fas fa-arrow-right"></i>
+                        </button>
+                     <button @click="scrollTo('features')" class="bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-bold py-3 px-6 rounded-xl border-2 border-white/30 transition-all duration-300 transform hover:scale-[1.05] shadow-lg hover:shadow-xl dynamic-element" style="animation-delay: 0.10s">
+                         Découvrir les fonctionnalités <i class="ml-2 fas fa-chevron-down"></i>
+                     </button>
+                 </div>
+            </div>
+        </section>
+
+
+                 <!-- Section À propos -->
+         <section id="about" class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 relative overflow-hidden">
+                    <div class="container mx-auto px-6 relative z-10">
+                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-12 mt-20 dynamic-element">Qu'est-ce que <span class="text-wave">LYKYD</span> ?</h2>
+                
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid md:grid-cols-2 gap-10 items-center">
+                        <div>
+                            <p class="text-base md:text-lg text-gray-700 mb-6 dynamic-element" style="text-align: justify;">
+                                LYKYD est un logiciel de gestion de courrier qui réduit significativement le temps de traitement et d'archivage de courrier tout en permettant un travail collaboratif. Simple d'utilisation, il est personnalisable et s'adapte aux procédures internes de gestion du courrier des entités qui l'utilisent.
+                            </p>
+                            <p class="text-base md:text-lg text-gray-700 dynamic-element" style="text-align: justify;">
+                                Pensé pour les administrations et entreprises, LYKYD facilite la réception, le traitement, l'archivage et le suivi des courriers, tout en offrant une traçabilité complète et des indicateurs de performance.
+                            </p>
+                            
+                        </div>
+                        <div class="dynamic-element interactive-tilt" @click="openLoginImageModal()">
+                            <img src="/img/ensemble lykyd.jpg" alt="Page de LYKYD" class="w-full rounded-3xl shadow-3xl cursor-zoom-in" loading="lazy">
+                        </div>
+                    </div>
+                    
+
+                    <div class="mt-6 relative w-full h-48 bg-gradient-to-r from-darkblue via-primary to-darkblue rounded-2xl overflow-hidden flex items-center justify-center dynamic-element rotate-3d glow-effect">
+                        <div class="absolute inset-0 bg-gradient-to-br from-darkblue/80 via-primary/60 to-darkblue/80"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                        <div class="relative z-10 text-center p-6 text-white">
+                            <h3 class="text-xl font-bold mb-2 text-white">Transformez votre gestion courrier</h3>
+                            <p class="mb-4 text-gray-200">Passage du papier au numérique en toute simplicité</p>
+                            <button @click="scrollTo('contact')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-xl transition-all duration-300 transform hover:scale-[1.05] shadow-lg">
+                                Demander une démo <i class="ml-2 fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                  </section>
+
+                 <!-- Section Fonctionnalités -->
+         <section id="features" class="py-24 bg-gradient-to-br from-blue-50 via-slate-50 to-blue-50 relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-20 mt-20 dynamic-element">Fonctionnalités <span class="text-wave">clés</span></h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div v-for="(feature, index) in features" :key="index"
+                         class="feature-card bg-slate-50/90 backdrop-blur-sm p-8 rounded-2xl shadow-xl border-t-4 border-primary dynamic-element glow-effect"
+                         :style="`border-color: ${feature.color}; animation-delay: ${index * 0.01}s; transition-delay: ${index * 0.002}s;`">
+                        <div class="mb-6 dynamic-element text-center">
+                            <i :class="[feature.icon, 'text-4xl']" :style="{color: feature.color}"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2 text-gray-800 dynamic-element text-center">{{ feature.title }}</h3>
+                        <p class="text-gray-600 text-sm dynamic-element text-center">{{ feature.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+                                 <!-- Section Qui utilise LYKYD -->
+         <section id="lykyd-users" class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-20 mt-20 dynamic-element">Qui utilise <span class="text-wave">LYKYD</span> ?</h2>
+                
+                <p class="text-lg text-gray-600 text-center mb-10 max-w-3xl mx-auto dynamic-element">
+                    Des institutions gouvernementales de premier plan font confiance à LYKYD pour digitaliser leur gestion courrier
+                </p>
+                
+                                 <div class="grid md:grid-cols-2 gap-10 max-w-5xl mx-auto">
+                     <div v-for="(user, index) in lykydUsers" :key="index"
+                          class="bg-slate-50/95 backdrop-blur-sm p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-3 dynamic-element feature-card border-l-4 border-primary glow-effect"
+                                                   :style="`transition-delay: ${index * 0.02}s`">
+                                                 <div class="flex items-center mb-6">
+                             <div class="mr-6">
+                                 <img :src="user.logo" :alt="user.name" class="w-16 h-16 object-contain transform hover:scale-110 transition-transform duration-300">
+                             </div>
+                             <div>
+                                 <h3 class="text-xl font-bold text-darkblue dynamic-element text-center">{{ user.name }}</h3>
+                                 <p class="text-sm text-gray-600 dynamic-element text-center">{{ user.detail }}</p>
+                             </div>
+                         </div>
+                        <p class="text-gray-700 text-sm leading-relaxed dynamic-element text-center">{{ user.description }}</p>
+                        <div class="mt-4 flex items-center justify-center text-primary">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            <span class="text-sm font-medium">Utilisateur LYKYD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+                 <!-- Section Avantages -->
+         <section id="advantages" class="py-24 bg-gradient-to-br from-blue-50 via-slate-50 to-blue-50 relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-20 mt-20 dynamic-element">Avantages <span class="text-wave">majeurs</span></h2>
+                
+                                 <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8">
+                     <div class="feature-card bg-slate-50/90 backdrop-blur-sm p-8 rounded-2xl shadow-xl text-center dynamic-element glow-effect">
+                         <div class="text-4xl mb-6 text-primary dynamic-element">
+                             <i class="fas fa-clock"></i>
+                         </div>
+                         <h3 class="text-xl font-semibold mb-4 text-gray-800 dynamic-element text-center">Amélioration des délais</h3>
+                         <p class="text-gray-600 text-base dynamic-element text-center">Réduction jusqu'à 70% du temps de traitement du courrier grâce à la digitalisation.</p>
+                     </div>
+                     
+                                             <div class="feature-card bg-slate-50/90 backdrop-blur-sm p-8 rounded-2xl shadow-xl text-center dynamic-element glow-effect" style="transition-delay: 0.01s">
+                         <div class="text-4xl mb-6 text-primary dynamic-element">
+                             <i class="fas fa-chart-line"></i>
+                         </div>
+                         <h3 class="text-xl font-semibold mb-4 text-gray-800 dynamic-element text-center">Indicateurs de performance</h3>
+                         <p class="text-gray-600 text-base dynamic-element text-center">Tableaux de bord personnalisés pour mesurer l'efficacité du service courrier.</p>
+                     </div>
+                     
+                                             <div class="feature-card bg-slate-50/90 backdrop-blur-sm p-8 rounded-2xl shadow-xl text-center dynamic-element glow-effect" style="transition-delay: 0.02s">
+                         <div class="text-4xl mb-6 text-primary dynamic-element">
+                             <i class="fas fa-users"></i>
+                         </div>
+                         <h3 class="text-xl font-semibold mb-4 text-gray-800 dynamic-element text-center">Collaboration interne</h3>
+                         <p class="text-gray-600 text-base dynamic-element text-center">Amélioration du travail d'équipe et de la circulation de l'information.</p>
+                     </div>
+                 </div>
+            </div>
+        </section>
+
+        <section id="faq" class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 relative overflow-hidden">
+             <div class="container mx-auto px-6">
+              <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-16 dynamic-element">FA<span class="text-wave">Q</span></h2>
+          
+              <div class="max-w-4xl mx-auto space-y-4">
+                <div v-for="(item, index) in faq" :key="index" class="bg-white rounded-xl shadow-md p-6 dynamic-element border-l-4 border-primary">
+                  <button @click="item.open = !item.open" class="w-full text-left flex justify-between items-center">
+                    <span class="text-lg font-semibold text-darkblue">{{ item.q }}</span>
+                    <i :class="item.open ? 'fas fa-chevron-up' : 'fas fa-chevron-down'" class="text-primary"></i>
+                  </button>
+                  <transition name="fade">
+                    <div v-if="item.open" class="mt-4 text-gray-700 text-sm">
+                      {{ item.a }}
+                    </div>
+                  </transition>
+                </div>
+              </div>
+            </div>
+          </section>
+
+                 <!-- Section Web Services NG -->
+         <section id="company" class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-10 md:mb-0 md:pr-10 dynamic-element">
+                        <h2 class="main-title text-3xl font-bold mb-8 text-center">Web Services <span class="text-wave">NG</span></h2>
+                        <p class="text-base text-gray-700 mb-5 dynamic-element">
+                            Spécialisée dans le développement de logiciels métiers et dans la gestion de projets informatique. Entreprise 100% Made In Gabon, elle développe ses activités depuis 12 ans, au Gabon et dans la sous-région, notamment en République du Congo et au Rwanda.
+                        </p>
+                        <h3 class="text-xl font-semibold mb-4 text-darkblue dynamic-element text-center">Notre gamme de logiciels métiers</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 dynamic-element">
+                                                         <div v-for="(product, index) in softwareProducts" :key="index" 
+                                  class="flex items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                 <div class="mr-3">
+                                     <img :src="product.image" :alt="product.title" class="w-8 h-8 object-contain">
+                                 </div>
+                                 <div>
+                                     <div class="font-semibold text-sm text-gray-800">{{ product.title }}</div>
+                                     <div class="text-xs text-gray-600">{{ product.description }}</div>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                                         <div class="md:w-1/2 dynamic-element">
+                                                  <div class="relative rotate-3d glow-effect">
+                            <img loading="lazy" src="/img/Logo WSNG.png" 
+                                  alt="Web Services NG" 
+                                  class="rounded-2xl shadow-2xl w-full transform hover:scale-[1.05] transition duration-500">
+                             <div class="absolute -bottom-6 -right-6 bg-gradient-to-r from-darkblue to-primary text-white p-6 rounded-2xl shadow-xl transform hover:rotate-3 transition duration-300 pulse-hover">
+                                 <div class="text-3xl font-bold mb-1">12 ans</div>
+                                 <div class="text-sm">d'expérience</div>
+                             </div>
+                         </div>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+                        <!-- Section Clients -->
+        <section id="clients" class="py-24 bg-gradient-to-br from-blue-50 via-slate-50 to-blue-50 relative overflow-hidden">
+                            <div class="container mx-auto px-6">
+                                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-20 mt-20 dynamic-element">Ils nous ont fait <span class="text-wave">confiance</span></h2>
+                                
+                                <p class="text-lg text-gray-600 text-center mb-6 max-w-3xl mx-auto dynamic-element">
+                                    Depuis 12 ans, Web Services NG accompagne des institutions prestigieuses dans leur transformation digitale
+                                </p>
+                
+                                <!-- Disposition désordonnée maîtrisée des logos -->
+                                <div class="max-w-5xl mx-auto space-y-6">
+                                    <div v-for="(row, rIndex) in clientsPyramid" :key="rIndex" class="flex items-center justify-center gap-6" :style="getRowStyle(rIndex)">
+                                        <div v-for="(client, cIndex) in row" :key="client.name"
+                                             class="dynamic-element"
+                                             :style="getClientCardStyle(cIndex)">
+                                            <img :src="client.logo" :alt="client.name" class="object-contain" :style="getClientImageStyle(cIndex)">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+        </section>
+
+                 <!-- Section Contact -->
+         <section id="contact" class="py-24 bg-gradient-to-br from-blue-50 via-slate-50 to-blue-50 relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-20 mt-20 dynamic-element">Prêt à <span class="text-wave">digitaliser</span> votre gestion courrier ?</h2>
+                
+                                 <div class="max-w-4xl mx-auto bg-slate-50/95 backdrop-blur-sm rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:shadow-3xl dynamic-element rotate-3d glow-effect">
+                    <div class="md:flex">
+                                                 <div class="md:w-1/2 bg-gradient-to-br from-darkblue via-primary to-darkblue text-white p-8 md:p-10 dynamic-element">
+                            <h3 class="text-xl font-bold mb-5">Contactez notre équipe</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-start dynamic-element">
+                                    <div class="text-lg mr-3 mt-0.5">
+                                        <i class="fas fa-phone-alt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-sm">Téléphone</div>
+                                        <div class="text-sm">+241 77 816 814</div>
+                                        <div class="text-sm">+241 66 908 946</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start dynamic-element">
+                                    <div class="text-lg mr-3 mt-0.5">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-sm">Email</div>
+                                        <div class="text-sm">info@webservices-ng.com</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start dynamic-element">
+                                    <div class="text-lg mr-3 mt-0.5">
+                                        <i class="fas fa-globe"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-sm">Site web</div>
+                                        <div class="text-sm">www.webservices-ng.com</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:w-1/2 p-8 md:p-10 dynamic-element">
+                            <form @submit.prevent="submitRequest" class="space-y-4">
+                                <div>
+                                    <label for="name" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Nom complet *</label>
+                                    <input type="text" id="name" v-model="requestForm.client_name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Email *</label>
+                                    <input type="email" id="email" v-model="requestForm.client_email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element">
+                                </div>
+                                <div>
+                                    <label for="phone" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Téléphone</label>
+                                    <input type="tel" id="phone" v-model="requestForm.client_phone" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element">
+                                </div>
+                                <div>
+                                    <label for="company" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Entreprise/Organisation</label>
+                                    <input type="text" id="company" v-model="requestForm.company" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element">
+                                </div>
+                                <div>
+                                    <label for="subject" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Objet de la demande *</label>
+                                    <input type="text" id="subject" v-model="requestForm.subject" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element">
+                                </div>
+                                <div>
+                                    <label for="description" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Description détaillée *</label>
+                                    <textarea id="description" rows="4" v-model="requestForm.description" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element"></textarea>
+                                </div>
+                                <div>
+                                    <label for="priority" class="block text-gray-700 font-semibold mb-1 text-sm dynamic-element">Priorité</label>
+                                    <select id="priority" v-model="requestForm.priority" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-sm dynamic-element">
+                                        <option value="low">Faible</option>
+                                        <option value="medium">Moyenne</option>
+                                        <option value="high">Élevée</option>
+                                        <option value="urgent">Urgente</option>
+                                    </select>
+                                </div>
+                                <button type="submit" :disabled="isSubmitting" class="w-full bg-gradient-to-r from-darkblue to-primary hover:from-primary hover:to-darkblue text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.05] pulse-hover glow-effect dynamic-element disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i v-if="isSubmitting" class="fas fa-spinner fa-spin mr-2"></i>
+                                    {{ isSubmitting ? 'Envoi en cours...' : 'Soumettre la demande' }} <i v-if="!isSubmitting" class="ml-2 fas fa-paper-plane"></i>
+                                </button>
+
+                                <div v-if="submitSuccess" class="p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-check-circle mr-2"></i>
+                                        <div>
+                                            <p class="font-semibold">Demande soumise avec succès !</p>
+                                            <p class="text-sm">Votre ID de tracking est : <strong>{{ trackingId }}</strong></p>
+                                            <p class="text-sm mt-1">Conservez cet ID pour suivre l'état de votre demande.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div v-if="submitError" class="p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-exclamation-circle mr-2"></i>
+                                        <div>
+                                            <p class="font-semibold">Erreur lors de l'envoi</p>
+                                            <p class="text-sm">{{ submitError }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Suivi de demande -->
+        <section id="track-request" class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <h2 class="main-title text-3xl md:text-4xl font-bold text-center mb-16 dynamic-element">Suivre votre <span class="text-wave">demande</span></h2>
+                
+                <div class="max-w-2xl mx-auto bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl p-8 dynamic-element border border-gray-200">
+                    <form @submit.prevent="trackRequest" class="space-y-6">
+                        <div>
+                            <label for="tracking-id" class="block text-gray-700 font-semibold mb-2 text-lg">Numéro de suivi</label>
+                            <input 
+                                type="text" 
+                                id="tracking-id" 
+                                v-model="trackingId"
+                                placeholder="Ex: A1B2C"
+                                required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-darkblue focus:border-transparent text-lg font-mono"
+                            >
+                            <p class="text-sm text-gray-600 mt-2">Saisissez le numéro reçu après soumission pour consulter l'état</p>
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            :disabled="isTracking"
+                            class="w-full bg-gradient-to-r from-darkblue to-primary hover:from-primary hover:to-darkblue text-white font-bold py-4 px-8 rounded-xl transition-all duration-300 transform hover:scale-[1.05] pulse-hover glow-effect disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <i v-if="isTracking" class="fas fa-spinner fa-spin mr-2"></i>
+                            {{ isTracking ? 'Recherche en cours...' : 'Suivre la demande' }} <i v-if="!isTracking" class="ml-2 fas fa-search"></i>
+                        </button>
+                    </form>
+                    
+                    <!-- Résultat -->
+                    <div v-if="trackingResult" class="mt-8 p-6 bg-white rounded-lg shadow-lg border border-gray-100">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">État de votre demande</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Numéro de suivi</label>
+                                <p class="text-lg font-mono text-blue-600">{{ trackingResult.tracking_id }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Statut</label>
+                                <span :class="getStatusClass(trackingResult.status)" class="px-3 py-1 text-sm font-medium rounded-full">
+                                    {{ getStatusLabel(trackingResult.status) }}
+                                </span>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Priorité</label>
+                                <span :class="getPriorityClass(trackingResult.priority)" class="px-3 py-1 text-sm font-medium rounded-full">
+                                    {{ getPriorityLabel(trackingResult.priority) }}
+                                </span>
+                            </div>
+                            
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Objet</label>
+                            <p class="text-gray-900">{{ trackingResult.subject }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <p class="text-gray-900">{{ trackingResult.description }}</p>
+                        </div>
+                        <div v-if="trackingResult.comments && trackingResult.comments.length" class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Mises à jour</label>
+                            <div class="space-y-3">
+                                <div v-for="c in trackingResult.comments" :key="c.id" class="p-3 bg-gray-50 rounded-lg">
+                                    <p class="text-sm text-gray-900">{{ c.comment }}</p>
+                                    <div class="flex justify-between items-center mt-2">
+                                        <span class="text-xs text-gray-600">Par: {{ c.admin_name || 'Système' }}</span>
+                                        <span class="text-xs text-gray-500">{{ formatDate(c.created_at) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-gray-600">
+                            <p><strong>Date de création:</strong> {{ formatDate(trackingResult.created_at) }}</p>
+                            <p><strong>Dernière mise à jour:</strong> {{ formatDate(trackingResult.updated_at) }}</p>
+                        </div>
+                    </div>
+
+                    <div v-if="trackingError" class="mt-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-circle mr-2"></i>
+                            <div>
+                                <p class="font-semibold">Demande non trouvée</p>
+                                <p class="text-sm">{{ trackingError }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+                 <!-- Footer -->
+                 <footer class="bg-gradient-to-br from-darkblue via-primary to-darkblue text-white py-12">
+                    <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-4 gap-6">
+                                         <div class="dynamic-element">
+                         <div class="footer-logo mb-3">
+                             <div class="footer-logo-frame">
+                                 <img src="/img/Logo lykyd.png" alt="LYKYD" class="h-12 w-auto">
+                             </div>
+                                </div>
+                         <p class="text-gray-300 text-sm dynamic-element">Solution professionnelle de gestion courrier pour les administrations et entreprises.</p>
+                            </div>
+                
+                            <div class="dynamic-element">
+                        <h3 class="text-base font-semibold mb-3 text-black">Navigation</h3>
+                                <ul class="space-y-1">
+                                    <li v-for="link in navLinks" class="dynamic-element">
+                                 <a :href="link.href" @click.prevent="scrollTo(link.id)" class="text-gray-300 hover:text-white transition text-sm">{{ link.text }}</a>
+                                    </li>
+                                    <li class="dynamic-element">
+                                 <a href="#contact" @click.prevent="scrollTo('contact')" class="text-gray-300 hover:text-white transition text-sm">Contact</a>
+                                    </li>
+                                </ul>
+                            </div>
+                
+                            <div class="dynamic-element">
+                        <h3 class="text-base font-semibold mb-3 text-black">Contact</h3>
+                                <ul class="space-y-1 text-gray-300 text-sm">
+                                    <li class="flex items-start dynamic-element">
+                                        <i class="fas fa-phone-alt mt-0.5 mr-2 text-xs"></i>
+                                        <div>
+                                            <p>+241 77 816 814</p>
+                                            <p>+241 66 908 946</p>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start dynamic-element">
+                                        <i class="fas fa-envelope mt-0.5 mr-2 text-xs"></i>
+                                        <p>info@webservices-ng.com</p>
+                                    </li>
+                                </ul>
+                            </div>
+                
+                            <div class="dynamic-element">
+                        <h3 class="text-base font-semibold mb-3 text-black">Réseaux sociaux</h3>
+                                <div class="flex space-x-3">
+                            <a href="#" class="w-8 h-8 bg-primary hover:bg-opacity-90 text-white rounded-full flex items-center justify-center transition transform hover:-translate-y-0.5 dynamic-element">
+                                        <i class="fab fa-facebook-f text-sm"></i>
+                                    </a>
+                            <a href="#" class="w-8 h-8 bg-primary hover:bg-opacity-90 text-white rounded-full flex items-center justify-center transition transform hover:-translate-y-0.5 dynamic-element">
+                                        <i class="fab fa-twitter text-sm"></i>
+                                    </a>
+                            <a href="#" class="w-8 h-8 bg-primary hover:bg-opacity-90 text-white rounded-full flex items-center justify-center transition transform hover:-translate-y-0.5 dynamic-element">
+                                        <i class="fab fa-linkedin-in text-sm"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                
+                        <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400 text-sm dynamic-element">
+                    <p>© {{ new Date().getFullYear() }} <a href="https://webservices-ng.com/" target="_blank" rel="noopener noreferrer" class="webservices-hover">Web Services NG</a>. Tous droits réservés.</p>
+                        </div>
+                    </div>
+        </footer>
+
+        <!-- Modal zoom image de connexion -->
+        <transition name="fade">
+            <div v-if="showLoginImageModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-[10000] p-4" @click.self="closeLoginImageModal()">
+                <div class="max-w-4xl w-full">
+                         <img src="/img/ensemble lykyd.jpg" alt="Page de LYKYD" class="w-full rounded-2xl shadow-2xl">
+                </div>
+            </div>
+        </transition>
+
+        <!-- Bouton Remonter en haut -->
+        <button id="scrollToTopBtn" :class="{ 'visible': showScrollToTop }" @click="scrollTo('home')" aria-label="Remonter en haut">
+          <i class="fas fa-arrow-up"></i>
+        </button>
+        </div>
+
+    <!-- Loader avec logo -->
+    <div id="page-loader" class="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-white via-blue-50 to-white z-[9999] transition-all duration-500">
+      <div class="text-center">
+        <div class="relative mx-auto mb-4" style="width: 110px; height: 110px;">
+          <div class="absolute inset-0 rounded-full border-4 border-transparent animate-spin" style="border-top-color:#0f172a; border-right-color:#166534"></div>
+          <div class="absolute inset-2 rounded-full border-4 border-transparent animate-spin-reverse" style="border-top-color:#22c55e; border-right-color:#0ea5e9"></div>
+          <div class="absolute inset-4 rounded-full border-4 border-transparent animate-spin" style="border-top-color:#f59e0b; border-right-color:#dc2626"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+                         <img src="/img/Logo lykyd.png" alt="LYKYD" class="w-10 h-10 object-contain"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+
+    <script src="script.js"></script>
+</body>
+</html>

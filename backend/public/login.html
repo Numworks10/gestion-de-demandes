@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion Admin - LYKYD</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #8b5cf6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title h1 {
+            color: #1e3a8a;
+            font-size: 24px;
+            margin: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .login-btn {
+            width: 100%;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #2563eb;
+        }
+        
+        .login-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .error {
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .info {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #374151;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #6b7280;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="title" style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <img src="/img/Logo lykyd.png" alt="LYKYD" style="width:56px; height:56px; object-fit:contain; filter: drop-shadow(0 4px 12px rgba(22, 101, 52, 0.2));" />
+            <h1 style="color:#0f172a;">Administration LYKYD</h1>
+            <p style="color: #6b7280; margin: 6px 0 0;">Connexion requise</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label">Email ou Nom</label>
+                <input type="email" id="email" class="form-input" value="admin@lykyd.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Mot de passe</label>
+                <input type="password" id="password" class="form-input" value="admin123" required>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                Se connecter
+            </button>
+        </form>
+
+        <div id="error" class="error"></div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            Connexion en cours...
+        </div>
+
+        <div class="info">
+            <strong>Compte par défaut :</strong><br>
+            Email: admin@lykyd.com<br>
+            Mot de passe: admin123
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+            const error = document.getElementById('error');
+            const loading = document.getElementById('loading');
+            
+            // Afficher le loading
+            btn.disabled = true;
+            btn.textContent = 'Connexion...';
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Connexion réussie - redirection vers admin
+                    console.log('Connexion réussie');
+                    window.location.href = '/admin';
+                } else {
+                    throw new Error(data.message || 'Erreur de connexion');
+                }
+            } catch (err) {
+                console.error('Erreur:', err);
+                error.textContent = err.message;
+                error.style.display = 'block';
+            } finally {
+                // Réinitialiser le bouton
+                btn.disabled = false;
+                btn.textContent = 'Se connecter';
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration LYKYD</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            color: #2d3748;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #2b6cb0;
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .logout-btn:hover {
+            background: #c53030;
+        }
+
+        .nav {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-content {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            color: #4a5568;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover {
+            background: #f7fafc;
+            color: #2b6cb0;
+        }
+
+        .nav-btn.active {
+            background: #3182ce;
+            color: white;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3182ce;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-title {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+        }
+
+        .request-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .request-item:hover {
+            background: #edf2f7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #718096;
+        }
+
+        .btn-primary {
+            background: #3182ce;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary:hover {
+            background: #2c5aa0;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.in_progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header" style="border-bottom:3px solid #166534;">
+        <h1 style="display:flex; align-items:center; gap:8px; color:#0f172a;"><img src="/img/Logo lykyd.png" alt="LYKYD" style="width:28px; height:28px; object-fit:contain;"> Administration LYKYD</h1>
+        <div style="position:relative;">
+            <button id="profile-btn" class="btn-primary" title="Menu" style="background:#4a5568; border-radius:9999px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; padding:0;">
+                <i class="fas fa-user"></i>
+            </button>
+            <div id="profile-menu" style="display:none; position:absolute; right:0; top:44px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; min-width:160px; box-shadow:0 10px 20px rgba(0,0,0,0.08); overflow:hidden;">
+                <button style="display:flex; align-items:center; gap:8px; width:100%; padding:8px 12px; background:none; border:none; cursor:pointer; color:#1f2937; text-align:left;">
+                    <i class="fas fa-user-circle" style="color:#4b5563;"></i>
+                    <span id="current-user-label">Profil</span>
+                </button>
+                <div style="height:1px; background:#e5e7eb;"></div>
+                <button id="logout-menu-item" style="display:flex; align-items:center; gap:8px; width:100%; padding:8px 12px; background:none; border:none; cursor:pointer; color:#991b1b; text-align:left;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Se déconnecter</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav">
+        <div class="nav-content">
+            <button class="nav-btn active" onclick="showSection('dashboard')" data-section="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Tableau de bord
+            </button>
+            <button class="nav-btn" onclick="showSection('requests')" data-section="requests">
+                <i class="fas fa-inbox"></i> Demandes
+            </button>
+            <button class="nav-btn" onclick="showSection('analytics')" data-section="analytics">
+                <i class="fas fa-chart-line"></i> Analytiques
+            </button>
+            <button class="nav-btn" onclick="showSection('admins')" data-section="admins">
+                <i class="fas fa-users-cog"></i> Admins
+            </button>
+            
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="main-content">
+        <!-- Tableau de bord -->
+        <div id="dashboard" class="section active">
+            <h2>Tableau de bord</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-requests">-</div>
+                    <div class="stat-title">Total demandes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="in-progress-requests">-</div>
+                    <div class="stat-title">En cours</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-requests">-</div>
+                    <div class="stat-title">Terminées</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="website-requests">-</div>
+                    <div class="stat-title">Du site web</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="admin-requests">-</div>
+                    <div class="stat-title">Des admins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="weekly-requests">-</div>
+                    <div class="stat-title">Cette semaine</div>
+                </div>
+            </div>
+            <div id="stats-info" class="empty-state" style="display:none; padding:0.75rem; color:#4a5568;"></div>
+
+            <div class="card">
+                <h3>Demandes récentes</h3>
+                <div style="display:flex; gap:8px; margin:8px 0; align-items:center; flex-wrap: wrap;">
+                    <input id="dashboard-search" class="form-input" placeholder="Rechercher (nom, email, objet, tracking)" style="max-width: 280px;">
+                    <button class="btn-primary" id="btn-dashboard-search" style="background:#4a5568"><i class="fas fa-search"></i> Rechercher</button>
+                    <button class="btn-primary" id="btn-recent-all" style="background:#4a5568">Tout</button>
+                    <button class="btn-primary" id="btn-recent-inprogress" style="background:#3182ce">En cours</button>
+                    <button class="btn-primary" id="btn-recent-pending" style="background:#f59e0b">En attente</button>
+                </div>
+                <div id="recent-requests"></div>
+            </div>
+        </div>
+
+        <!-- Demandes -->
+        <div id="requests" class="section">
+            <h2>Gestion des demandes</h2>
+            
+            <!-- Formulaire de création de demande -->
+            <div class="card" style="margin-bottom: 1rem;">
+                <h3 style="margin-bottom: 0.75rem;">Créer une nouvelle demande</h3>
+                <form id="create-request-form" onsubmit="return false;" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">
+                    <div>
+                        <label>Nom du client *</label>
+                        <input type="text" id="new-client-name" required class="form-input" placeholder="Nom complet">
+                    </div>
+                    <div>
+                        <label>Email du client *</label>
+                        <input type="email" id="new-client-email" required class="form-input" placeholder="email@exemple.com">
+                    </div>
+                    <div>
+                        <label>Téléphone</label>
+                        <input type="tel" id="new-client-phone" class="form-input" placeholder="Numéro de téléphone">
+                    </div>
+                    <div>
+                        <label>Entreprise</label>
+                        <input type="text" id="new-client-company" class="form-input" placeholder="Nom de l'entreprise">
+                    </div>
+                    <div>
+                        <label>Objet *</label>
+                        <input type="text" id="new-request-subject" required class="form-input" placeholder="Objet de la demande">
+                    </div>
+                    <div>
+                        <label>Priorité</label>
+                        <select id="new-request-priority" class="form-input">
+                            <option value="low">Faible</option>
+                            <option value="medium" selected>Moyenne</option>
+                            <option value="high">Élevée</option>
+                            <option value="urgent">Urgente</option>
+                        </select>
+                    </div>
+                    
+                    <div style="grid-column: 1 / -1;">
+                        <label>Description *</label>
+                        <textarea id="new-request-description" required class="form-input" rows="3" placeholder="Description détaillée de la demande"></textarea>
+                    </div>
+                    <div>
+                        <button id="create-request-btn" class="btn-primary" onclick="createRequest()"><i class="fas fa-plus"></i> Créer la demande</button>
+                    </div>
+                </form>
+                <div id="request-error" class="empty-state" style="display:none; color:#c53030; margin-top:0.5rem;"></div>
+                <div id="request-info" class="empty-state" style="display:none; color:#2b6cb0; margin-top:0.5rem;"></div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; gap: 0.5rem; margin-bottom:0.75rem; align-items:center; flex-wrap:wrap;">
+                    <select id="filter-status" class="form-input" style="max-width: 180px;">
+                        <option value="">Tous statuts</option>
+                        <option value="pending">En attente</option>
+                        <option value="in_progress">En cours</option>
+                        <option value="completed">Terminée</option>
+                        <option value="cancelled">Annulée</option>
+                    </select>
+                    <select id="filter-source" class="form-input" style="max-width: 150px;">
+                        <option value="">Toutes sources</option>
+                        <option value="website">Site web</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <input id="filter-search" class="form-input" placeholder="Rechercher (nom, email, objet, tracking)">
+                    <button class="btn-primary" onclick="refreshRequestsList()"><i class="fas fa-sync"></i> Actualiser</button>
+                    <button class="btn-primary" id="btn-export-requests" style="background:#4a5568"><i class="fas fa-file-export"></i> Exporter CSV</button>
+                </div>
+                <div id="requests-list"></div>
+            </div>
+            <div id="request-modal" style="display:none; position:fixed; inset:0; background: rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+                <div style="background:#fff; border-radius:8px; padding:16px; max-width:720px; width:100%; margin: 0 16px;">
+                    <div style="display:flex; align-items:center; justify-content: space-between; margin-bottom: 8px;">
+                        <h3 id="modal-title">Détail de la demande</h3>
+                        <button class="btn-primary" style="background:#4a5568" onclick="closeRequestModal()">Fermer</button>
+                    </div>
+                    <div id="modal-body" style="max-height: 70vh; overflow:auto;"></div>
+                    <div id="modal-actions" style="display:flex; gap:8px; margin-top: 12px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytiques -->
+        <div id="analytics" class="section">
+            <h2>Analytiques</h2>
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content: space-between; gap:8px; flex-wrap:wrap;">
+                    <h3>Statistiques hebdomadaires</h3>
+                    <div>
+                        <button class="btn-primary" id="btn-export-logs" style="background:#4a5568"><i class="fas fa-file-export"></i> Exporter logs CSV</button>
+                    </div>
+                </div>
+                <p>Demandes cette semaine: <strong id="weekly-requests">-</strong></p>
+                <p>Demandes ce mois: <strong id="monthly-requests">-</strong></p>
+                <div id="status-chart" style="margin-top: 1rem;">
+                    <p>Graphiques en cours de développement...</p>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Admins -->
+        <div id="admins" class="section">
+            <h2>Gestion des administrateurs</h2>
+            <div class="card" style="margin-bottom: 1rem;">
+                <h3 style="margin-bottom: 0.75rem;">Créer un administrateur</h3>
+                <form id="create-admin-form" onsubmit="return false;" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end;">
+                    <div>
+                        <label>Email</label>
+                        <input type="email" id="new-admin-email" required class="form-input" placeholder="email@exemple.com">
+                    </div>
+                    <div>
+                        <label>Nom</label>
+                        <input type="text" id="new-admin-name" required class="form-input" placeholder="Nom">
+                    </div>
+                    <div>
+                        <label>Mot de passe</label>
+                        <input type="password" id="new-admin-password" required class="form-input" placeholder="******">
+                    </div>
+                    <div>
+                        <label>Rôle</label>
+                        <select id="new-admin-role" class="form-input">
+                            <option value="admin">Admin</option>
+                            <option value="consultant">Consultant</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="create-admin-btn" class="btn-primary" onclick="createAdmin()"><i class="fas fa-plus"></i> Créer</button>
+                    </div>
+                </form>
+                <div id="admins-error" class="empty-state" style="display:none; color:#c53030; margin-top:0.5rem;"></div>
+                <div id="admins-info" class="empty-state" style="display:none; color:#2b6cb0; margin-top:0.5rem;"></div>
+            </div>
+            <div class="card">
+                <h3>Liste des administrateurs</h3>
+                <div id="admins-list" style="margin-top: 0.75rem;"></div>
+            </div>
+        </div>
+
+        
+    </div>
+
+    <script>
+        // Rôle/ID utilisateur courant
+        let currentUserRole = 'viewer';
+        let currentUserId = null;
+        // Couleurs sobres par statut (pour graphiques)
+        function getStatusColor(status, alpha = 0.85) {
+            const base = {
+                pending: '250, 204, 21',      // jaune
+                in_progress: '59, 130, 246',  // bleu
+                completed: '16, 185, 129',    // vert
+                cancelled: '239, 68, 68'      // rouge
+            };
+            const rgb = base[status] || '99, 102, 241';
+            return `rgba(${rgb}, ${alpha})`;
+        }
+        // Libellés FR des statuts
+        function getStatusLabel(status) {
+            const labels = {
+                pending: 'En attente',
+                in_progress: 'En cours',
+                completed: 'Terminée',
+                cancelled: 'Annulée'
+            };
+            return labels[status] || status;
+        }
+        // Libellés FR des priorités
+        function getPriorityLabel(priority) {
+            const labels = {
+                low: 'Faible',
+                medium: 'Moyenne',
+                high: 'Élevée',
+                urgent: 'Urgente'
+            };
+            return labels[priority] || priority;
+        }
+        
+        // Libellés FR des sources
+        function getSourceLabel(source) {
+            const labels = {
+                website: 'Site web',
+                admin: 'Admin'
+            };
+            return labels[source] || source;
+        }
+        
+        // Navigation entre sections
+        function showSection(sectionId) {
+            // Masquer toutes les sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Désactiver tous les boutons de navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Activer la section sélectionnée
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Activer le bouton de navigation correspondant
+            const btn = document.querySelector(`.nav-btn[data-section="${sectionId}"]`);
+            if (btn) btn.classList.add('active');
+            
+            console.log('Navigation vers:', sectionId);
+        }
+
+        // Voir une demande
+        function viewRequest(id) {
+            openRequestModal(id);
+        }
+
+        // Déconnexion
+        function logout() {
+            fetch('/api/auth/logout', { method: 'POST' })
+                .finally(() => {
+            localStorage.removeItem('adminToken');
+            window.location.href = '/login';
+                });
+        }
+
+
+        // Charger les statistiques (avec filtres de période)
+        async function loadStats(opts = {}) {
+            const { period = 'all', month, start_date, end_date } = opts;
+            try {
+                const params = new URLSearchParams();
+                if (period) params.set('period', period);
+                if (month) params.set('month', month);
+                if (start_date && end_date) { params.set('period', 'custom'); params.set('start_date', start_date); params.set('end_date', end_date); }
+                const statsRes = await fetch(`/api/admin/stats?${params.toString()}`, { credentials: 'include' });
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    const statsCards = document.querySelectorAll('.stats-grid .stat-card .stat-value');
+                    if (statsCards.length >= 6) {
+                        statsCards[0].textContent = stats.total_requests || 0;
+                        const inProgress = Array.isArray(stats.status_distribution) ? (stats.status_distribution.find(s => s.status === 'in_progress')?.count || 0) : 0;
+                        const completed = Array.isArray(stats.status_distribution) ? (stats.status_distribution.find(s => s.status === 'completed')?.count || 0) : 0;
+                        const websiteRequests = Array.isArray(stats.source_distribution) ? (stats.source_distribution.find(s => s.source === 'website')?.count || 0) : 0;
+                        const adminRequests = Array.isArray(stats.source_distribution) ? (stats.source_distribution.find(s => s.source === 'admin')?.count || 0) : 0;
+                        statsCards[1].textContent = inProgress;
+                        statsCards[2].textContent = completed;
+                        statsCards[3].textContent = websiteRequests;
+                        statsCards[4].textContent = adminRequests;
+                        statsCards[5].textContent = stats.total_requests || 0;
+                    }
+
+                    const info = document.getElementById('stats-info');
+                    if (info) {
+                        const hasData = (stats.total_requests || 0) > 0;
+                        if (!hasData) {
+                            const label = period === 'month' && month ? `pour ${month}`
+                                : period === 'custom' && start_date && end_date ? `du ${start_date} au ${end_date}`
+                                : period === 'week' ? `pour cette semaine`
+                                : `toutes périodes`;
+                            info.textContent = `Aucune donnée ${label}.`;
+                            info.style.display = 'block';
+                        } else {
+                            info.style.display = 'none';
+                            info.textContent = '';
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Erreur lors du chargement des statistiques:', e);
+                const info = document.getElementById('stats-info');
+                if (info) { info.textContent = 'Erreur de chargement des statistiques.'; info.style.display = 'block'; }
+            }
+        }
+
+        // Créer une nouvelle demande
+        async function createRequest() {
+            const error = document.getElementById('request-error');
+            const info = document.getElementById('request-info');
+            if (error) error.style.display = 'none';
+            if (info) info.style.display = 'none';
+
+            const clientName = document.getElementById('new-client-name').value.trim();
+            const clientEmail = document.getElementById('new-client-email').value.trim();
+            const clientPhone = document.getElementById('new-client-phone').value.trim();
+            const clientCompany = document.getElementById('new-client-company').value.trim();
+            const subject = document.getElementById('new-request-subject').value.trim();
+            const description = document.getElementById('new-request-description').value.trim();
+            const priority = document.getElementById('new-request-priority').value;
+
+            if (!clientName || !clientEmail || !subject || !description) {
+                if (error) {
+                    error.textContent = 'Veuillez remplir tous les champs obligatoires';
+                    error.style.display = 'block';
+                }
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/requests/admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        client_name: clientName,
+                        client_email: clientEmail,
+                        client_phone: clientPhone,
+                        company: clientCompany,
+                        subject: subject,
+                        description: description,
+                        priority: priority
+                    }),
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || data.error || 'Erreur');
+                
+                if (info) {
+                    info.textContent = `Demande créée avec succès (ID: ${data.tracking_id})`;
+                    info.style.display = 'block';
+                }
+                document.getElementById('create-request-form').reset();
+                    refreshRequestsList();
+                    loadStats(); // Rafraîchir les statistiques
+            } catch (e) {
+                if (error) {
+                    error.textContent = e.message;
+                    error.style.display = 'block';
+                }
+            }
+        }
+
+        // Initialisation
+        async function loadAdmins(page = 1) {
+            try {
+                const res = await fetch(`/api/admin/admins?page=${page}&limit=20`, { credentials: 'include' });
+                const container = document.getElementById('admins-list');
+                if (!container) return;
+                if (res.status === 403) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-lock"></i><p>Accès réservé au Super Administrateur</p></div>';
+                    return;
+                }
+                let data = {};
+                try { data = await res.json(); } catch(e) { data = {}; }
+                if (!res.ok) throw new Error(data.message || 'Erreur de chargement');
+                let admins = data.admins || [];
+                if (currentUserId) {
+                    admins = admins.filter(a => parseInt(a.id) !== parseInt(currentUserId));
+                }
+                if (admins.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>Aucun administrateur</p></div>';
+                    return;
+                }
+                container.innerHTML = admins.map(a => `
+                    <div class="request-item" style="cursor: default;">
+                        <div style="display:flex; justify-content: space-between; align-items:center; gap: 0.5rem;">
+                            <div>
+                                <h4>${a.name} <span style="font-size: 0.85rem; color:#4a5568;">(${a.email})</span></h4>
+                                <p><strong>Rôle:</strong> ${a.role} • <strong>Actif:</strong> ${a.is_active ? 'Oui' : 'Non'}</p>
+                            </div>
+                            <div>
+                                <button class="btn-primary" style="background:#e53e3e; margin-right:6px;" onclick="deactivateAdmin(${a.id}, ${a.is_active ? 'true' : 'false'})">${a.is_active ? 'Désactiver' : 'Activer'}</button>
+                                ${currentUserRole === 'admin' ? `<button class=\"btn-primary\" style=\"background:#991b1b\" onclick=\"deleteAdmin(${a.id})\">Supprimer</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                const container = document.getElementById('admins-list');
+                if (container) container.innerHTML = `<div class=\"empty-state\"><i class=\"fas fa-exclamation-triangle\"></i><p>${e.message}</p></div>`;
+            }
+        }
+
+        async function createAdmin() {
+            const error = document.getElementById('admins-error');
+            const info = document.getElementById('admins-info');
+            if (error) error.style.display = 'none';
+            if (info) info.style.display = 'none';
+            const email = document.getElementById('new-admin-email').value.trim();
+            const name = document.getElementById('new-admin-name').value.trim();
+            const password = document.getElementById('new-admin-password').value;
+            const role = document.getElementById('new-admin-role').value;
+            try {
+                const res = await fetch('/api/admin/admins', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, name, password, role }),
+                    credentials: 'include'
+                });
+                const data = await res.json().catch(()=>({}));
+                if (!res.ok) throw new Error(data.message || data.error || 'Erreur');
+                if (info) { info.textContent = 'Administrateur créé'; info.style.display = 'block'; }
+                document.getElementById('create-admin-form').reset();
+                loadAdmins();
+            } catch (e) {
+                if (error) { error.textContent = e.message; error.style.display = 'block'; }
+            }
+        }
+
+        async function deactivateAdmin(id, isActive) {
+            try {
+                const res = await fetch(`/api/admin/admins/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_active: !isActive }),
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Erreur');
+                loadAdmins();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function deleteAdmin(id) {
+            if (!confirm('Confirmer la suppression de cet utilisateur ?')) return;
+            try {
+                const res = await fetch(`/api/admin/admins/${id}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                const data = await res.json().catch(()=>({}));
+                if (!res.ok) throw new Error(data.message || 'Erreur');
+                loadAdmins();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Interface admin chargée');
+            // Charger stats & dernières demandes depuis l'API
+            try {
+                const token = localStorage.getItem('adminToken');
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+                // Récupérer le profil pour connaître le rôle
+                try {
+                    const meRes = await fetch('/api/auth/me', { headers, credentials: 'include' });
+                    if (meRes.ok) {
+                        const me = await meRes.json();
+                        if (me && me.user) {
+                            currentUserRole = me.user.role || 'viewer';
+                            currentUserId = me.user.id || null;
+                        }
+                    }
+                } catch(e) { /* ignore */ }
+
+                // Adapter l'UI selon le rôle
+                if (currentUserRole === 'consultant') {
+                    ['admins'].forEach(id => {
+                        const tab = document.querySelector(`.nav-btn[data-section="${id}"]`);
+                        if (tab) tab.style.display = 'none';
+                        const section = document.getElementById(id);
+                        if (section) section.style.display = 'none';
+                    });
+                }
+                const statsRes = await fetch('/api/admin/stats?period=all', { headers, credentials: 'include' });
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    const statsCards = document.querySelectorAll('.stats-grid .stat-card .stat-value');
+                    if (statsCards.length >= 6) {
+                        statsCards[0].textContent = stats.total_requests || 0;
+                        const inProgress = Array.isArray(stats.status_distribution) ? (stats.status_distribution.find(s => s.status === 'in_progress')?.count || 0) : 0;
+                        const completed = Array.isArray(stats.status_distribution) ? (stats.status_distribution.find(s => s.status === 'completed')?.count || 0) : 0;
+                        const websiteRequests = Array.isArray(stats.source_distribution) ? (stats.source_distribution.find(s => s.source === 'website')?.count || 0) : 0;
+                        const adminRequests = Array.isArray(stats.source_distribution) ? (stats.source_distribution.find(s => s.source === 'admin')?.count || 0) : 0;
+                        statsCards[1].textContent = inProgress;
+                        statsCards[2].textContent = completed;
+                        statsCards[3].textContent = websiteRequests;
+                        statsCards[4].textContent = adminRequests;
+                        statsCards[5].textContent = stats.weekly_requests || 0;
+                    }
+                    // Alimenter Analytiques
+                    const weeklyEl = document.getElementById('weekly-requests');
+                    const monthlyEl = document.getElementById('monthly-requests');
+                    if (weeklyEl) weeklyEl.textContent = stats.current_week_requests || 0;
+                    if (monthlyEl) monthlyEl.textContent = stats.current_month_requests || 0;
+                    const chartContainer = document.getElementById('status-chart');
+                    if (chartContainer && Array.isArray(stats.status_distribution)) {
+                        chartContainer.innerHTML = '<canvas id="requestsStatusChart" height="120"></canvas>';
+                        const ctx = document.getElementById('requestsStatusChart').getContext('2d');
+                        const labels = stats.status_distribution.map(s => getStatusLabel(s.status));
+                        const dataVals = stats.status_distribution.map(s => s.count);
+                        const colors = stats.status_distribution.map(s => getStatusColor(s.status, 0.7));
+                        const borders = stats.status_distribution.map(s => getStatusColor(s.status, 1));
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels,
+                                datasets: [{
+                                    label: 'Demandes',
+                                    data: dataVals,
+                                    backgroundColor: colors,
+                                    borderColor: borders,
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: { legend: { display: false } },
+                                scales: { y: { beginAtZero: true, ticks: { precision:0 } } }
+                            }
+                        });
+                    }
+                }
+                // Bloc connexions récentes supprimé
+
+                const reqRes = await fetch('/api/requests/admin?limit=5', { headers, credentials: 'include' });
+                if (reqRes.ok) {
+                    const data = await reqRes.json();
+                    const recent = document.getElementById('recent-requests');
+                    if (recent) {
+                        if (!data.requests || data.requests.length === 0) {
+                            recent.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Aucune demande récente</p></div>';
+                        } else {
+                            recent.innerHTML = data.requests.map(r => `
+                                <div class="request-item" style="cursor: default;">
+                                    <h4>${r.subject} - #${r.tracking_id}</h4>
+                                    <p><strong>Par:</strong> ${r.client_name} (${r.company || 'Non renseignée'})</p>
+                                    <p><strong>Statut:</strong> ${getStatusLabel(r.status)}</p>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Erreur de chargement du dashboard:', e);
+            }
+            // Filtres de période pour le dashboard
+            const controls = document.createElement('div');
+            controls.style.cssText = 'display:flex; gap:8px; margin:8px 0; align-items:center; flex-wrap:wrap;';
+            controls.innerHTML = `
+                <select id="stats-period" class="form-input" style="max-width:160px">
+                    <option value="all" selected>Toutes les périodes</option>
+                    <option value="week">Cette semaine</option>
+                    <option value="month">Ce mois</option>
+                    <option value="month_specific">Mois spécifique</option>
+                    <option value="custom">Plage de dates</option>
+                </select>
+                <input id="stats-month" class="form-input" type="month" style="max-width:170px; display:none;">
+                <input id="stats-start" class="form-input" type="date" style="max-width:170px; display:none;">
+                <input id="stats-end" class="form-input" type="date" style="max-width:170px; display:none;">
+                <button id="stats-apply" class="btn-primary" style="background:#4a5568">Appliquer</button>
+            `;
+            const dash = document.getElementById('dashboard');
+            if (dash) {
+                const firstEl = dash.firstElementChild;
+                if (firstEl) {
+                    dash.insertBefore(controls, firstEl);
+                } else {
+                    dash.prepend(controls);
+                }
+            }
+
+            // Menu profil (toggle + logout)
+            const profileBtn = document.getElementById('profile-btn');
+            const profileMenu = document.getElementById('profile-menu');
+            const logoutMenuItem = document.getElementById('logout-menu-item');
+            if (profileBtn && profileMenu) {
+                profileBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    profileMenu.style.display = profileMenu.style.display === 'none' || profileMenu.style.display === '' ? 'block' : 'none';
+                });
+                document.addEventListener('click', (e) => {
+                    if (!profileMenu.contains(e.target) && e.target !== profileBtn) {
+                        profileMenu.style.display = 'none';
+                    }
+                });
+            }
+            if (logoutMenuItem) {
+                logoutMenuItem.addEventListener('click', () => {
+                    const ok = confirm('Voulez-vous vraiment vous déconnecter ?');
+                    if (ok) logout();
+                });
+            }
+
+            const periodSel = document.getElementById('stats-period');
+            const monthInput = document.getElementById('stats-month');
+            const startInput = document.getElementById('stats-start');
+            const endInput = document.getElementById('stats-end');
+            const applyBtn = document.getElementById('stats-apply');
+
+            function updateVisibility() {
+                if (!periodSel) return;
+                const v = periodSel.value;
+                monthInput.style.display = v === 'month_specific' ? '' : 'none';
+                startInput.style.display = v === 'custom' ? '' : 'none';
+                endInput.style.display = v === 'custom' ? '' : 'none';
+            }
+            if (periodSel) {
+                periodSel.addEventListener('change', updateVisibility);
+                updateVisibility();
+            }
+            if (applyBtn) {
+                applyBtn.addEventListener('click', async () => {
+                    const info = document.getElementById('stats-info');
+                    const v = periodSel ? periodSel.value : 'all';
+                    window.adminPeriodFilter = { period: v }; // Stocker le filtre
+                    if (v === 'all') return loadStats({ period: 'all' });
+                    if (v === 'week') return loadStats({ period: 'week' });
+                    if (v === 'month') return loadStats({ period: 'month' });
+                    if (v === 'month_specific') {
+                        if (!monthInput.value || !/^\d{4}-\d{2}$/.test(monthInput.value)) {
+                            if (info) { info.textContent = 'Veuillez sélectionner un mois valide (YYYY-MM).'; info.style.display = 'block'; }
+                            return;
+                        }
+                        window.adminPeriodFilter.month = monthInput.value; // Stocker le mois
+                        return loadStats({ period: 'month', month: monthInput.value });
+                    }
+                    if (v === 'custom') {
+                        if (!startInput.value || !endInput.value) {
+                            if (info) { info.textContent = 'Veuillez choisir une plage de dates valide.'; info.style.display = 'block'; }
+                            return;
+                        }
+                        if (startInput.value > endInput.value) {
+                            if (info) { info.textContent = 'La date de début doit être antérieure à la date de fin.'; info.style.display = 'block'; }
+                            return;
+                        }
+                        window.adminPeriodFilter.start_date = startInput.value; // Stocker la date de début
+                        window.adminPeriodFilter.end_date = endInput.value; // Stocker la date de fin
+                        return loadStats({ period: 'custom', start_date: startInput.value, end_date: endInput.value });
+                    }
+                });
+            }
+
+            // Export logs CSV (analytics)
+            const btnExportLogs = document.getElementById('btn-export-logs');
+            if (btnExportLogs) {
+                btnExportLogs.addEventListener('click', () => {
+                    const pf = window.adminPeriodFilter || { period: 'all' };
+                    const p = new URLSearchParams();
+                    if (pf.period) p.set('period', pf.period);
+                    if (pf.month) p.set('month', pf.month);
+                    if (pf.start_date && pf.end_date) { p.set('period','custom'); p.set('start_date', pf.start_date); p.set('end_date', pf.end_date); }
+                    window.open(`/api/admin/activity-logs/export.csv?${p.toString()}`, '_blank');
+                });
+            }
+
+            // Précharger la liste des admins quand la section est ouverte la première fois
+            const adminsTab = document.querySelector('.nav-btn[data-section="admins"]');
+            if (adminsTab) {
+                adminsTab.addEventListener('click', () => loadAdmins());
+            }
+            // Charger la section demandes à l'ouverture de l'onglet
+            const requestsTab = document.querySelector('.nav-btn[data-section="requests"]');
+            if (requestsTab) {
+                requestsTab.addEventListener('click', () => {
+                    refreshRequestsList();
+                });
+            }
+            // Filtres en direct
+            const filterSelect = document.getElementById('filter-status');
+            const filterSource = document.getElementById('filter-source');
+            if (filterSelect) {
+                filterSelect.addEventListener('change', () => refreshRequestsList());
+            }
+            if (filterSource) {
+                filterSource.addEventListener('change', () => refreshRequestsList());
+            }
+            // Filtres rapides sur les récentes
+            const btnAll = document.getElementById('btn-recent-all');
+            const btnInProgress = document.getElementById('btn-recent-inprogress');
+            const btnPending = document.getElementById('btn-recent-pending');
+            if (btnAll) btnAll.addEventListener('click', () => loadRecent(''));
+            if (btnInProgress) btnInProgress.addEventListener('click', () => loadRecent('in_progress'));
+            if (btnPending) btnPending.addEventListener('click', () => loadRecent('pending'));
+            const btnDashSearch = document.getElementById('btn-dashboard-search');
+            const dashSearch = document.getElementById('dashboard-search');
+            if (btnDashSearch) btnDashSearch.addEventListener('click', () => loadRecent('', dashSearch ? dashSearch.value : ''));
+            if (dashSearch) dashSearch.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadRecent('', dashSearch.value); });
+
+            // Export CSV demandes
+            const btnExportRequests = document.getElementById('btn-export-requests');
+            if (btnExportRequests) {
+                btnExportRequests.addEventListener('click', () => {
+                    const status = document.getElementById('filter-status')?.value || '';
+                    const source = document.getElementById('filter-source')?.value || '';
+                    const search = document.getElementById('filter-search')?.value.trim() || '';
+                    const pf = window.adminPeriodFilter || { period: 'all' };
+                    const p = new URLSearchParams();
+                    if (status) p.set('status', status);
+                    if (source) p.set('source', source);
+                    if (search) p.set('search', search);
+                    if (pf.period) p.set('period', pf.period);
+                    if (pf.month) p.set('month', pf.month);
+                    if (pf.start_date && pf.end_date) { p.set('period','custom'); p.set('start_date', pf.start_date); p.set('end_date', pf.end_date); }
+                    window.open(`/api/requests/admin/export.csv?${p.toString()}`, '_blank');
+                });
+            }
+            // (Suppression des actions de masse)
+        });
+
+        async function updateStatus(id, status) {
+            try {
+                const res = await fetch(`/api/requests/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                if (!res.ok) {
+                    const data = await res.json().catch(()=>({}));
+                    throw new Error(data.message || 'Erreur');
+                }
+                // Recharger les récentes demandes
+                const reqRes = await fetch('/api/requests/admin?limit=5');
+                if (reqRes.ok) {
+                    const data = await reqRes.json();
+                    const recent = document.getElementById('recent-requests');
+                    if (recent) {
+                        recent.innerHTML = (data.requests||[]).map(r => `
+                            <div class="request-item" onclick="viewRequest(${r.id})">
+                                <h4>${r.subject} - #${r.tracking_id}</h4>
+                                <p><strong>Par:</strong> ${r.client_name} (${r.company || 'Non renseignée'})</p>
+                                <p><strong>Statut:</strong> ${getStatusLabel(r.status)}</p>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch(e) {
+                alert(e.message);
+            }
+        }
+
+        async function refreshRequestsList(page = 1) {
+            const list = document.getElementById('requests-list');
+            const status = document.getElementById('filter-status').value;
+            const source = document.getElementById('filter-source').value;
+            const search = document.getElementById('filter-search').value.trim();
+            if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Chargement...</p></div>';
+            const params = new URLSearchParams();
+            params.set('page', page);
+            params.set('limit', 20);
+            if (status) params.set('status', status);
+            if (source) params.set('source', source);
+            if (search) params.set('search', search);
+            // Ajouter la période globale
+            const pf = window.adminPeriodFilter || {period:'all'};
+            if (pf.period) params.set('period', pf.period);
+            if (pf.month) params.set('month', pf.month);
+            if (pf.start_date && pf.end_date) { params.set('period', 'custom'); params.set('start_date', pf.start_date); params.set('end_date', pf.end_date); }
+            try {
+                const res = await fetch(`/api/requests/admin?${params.toString()}`, { credentials: 'include' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Erreur');
+                const rows = data.requests || [];
+                if (rows.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Aucune demande</p></div>';
+                    return;
+                }
+                list.innerHTML = rows.map(r => `
+                    <div class="request-item">
+                        <div style="display:flex; justify-content: space-between; align-items:center; gap: 0.5rem;">
+                            <div>
+                                <h4>${r.subject} <span style="font-size:0.85rem; color:#4a5568;">#${r.tracking_id}</span></h4>
+                                <p><strong>Par:</strong> ${r.client_name} (${r.client_email})</p>
+                                <p><strong>Source:</strong> ${getSourceLabel(r.source)} ${r.created_by_admin_name ? `par ${r.created_by_admin_name}` : ''}</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span class="status-badge ${r.status}">${getStatusLabel(r.status)}</span>
+                                <button class="btn-primary" onclick="openRequestModal(${r.id})">Voir</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                if (list) list.innerHTML = `<div class=\"empty-state\"><i class=\"fas fa-exclamation-triangle\"></i><p>${e.message}</p></div>`;
+            }
+        }
+
+        async function loadRecent(statusFilter, search='') {
+            const recent = document.getElementById('recent-requests');
+            if (recent) recent.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Chargement...</p></div>';
+            const params = new URLSearchParams();
+            params.set('limit', 5);
+            if (statusFilter) params.set('status', statusFilter);
+            if (search) params.set('search', search);
+            try {
+                const res = await fetch(`/api/requests/admin?${params.toString()}`, { credentials: 'include' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Erreur');
+                const rows = data.requests || [];
+                if (rows.length === 0) {
+                    if (recent) recent.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Aucune demande</p></div>';
+                    return;
+                }
+                if (recent) recent.innerHTML = rows.map(r => `
+                    <div class="request-item" onclick="viewRequest(${r.id})">
+                        <h4>${r.subject} - #${r.tracking_id}</h4>
+                        <p><strong>Par:</strong> ${r.client_name} (${r.company || 'Non renseignée'})</p>
+                        <p><strong>Statut:</strong> ${getStatusLabel(r.status)}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                if (recent) recent.innerHTML = `<div class=\"empty-state\"><i class=\"fas fa-exclamation-triangle\"></i><p>${e.message}</p></div>`;
+            }
+        }
+
+        async function openRequestModal(id) {
+            const modal = document.getElementById('request-modal');
+            const body = document.getElementById('modal-body');
+            const actions = document.getElementById('modal-actions');
+            if (modal) modal.style.display = 'flex';
+            if (body) body.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Chargement...</p></div>';
+            try {
+                const res = await fetch(`/api/requests/admin/${id}`, { credentials: 'include' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Erreur');
+                if (body) {
+                    body.innerHTML = `
+                        <div>
+                            <p><strong>ID de suivi:</strong> ${data.tracking_id}</p>
+                            <p><strong>Client:</strong> ${data.client_name} (${data.client_email})</p>
+                            <p><strong>Objet:</strong> ${data.subject}</p>
+                            <p><strong>Description:</strong> ${data.description}</p>
+                            <p><strong>Priorité:</strong> ${getPriorityLabel(data.priority)}</p>
+                            <p><strong>Statut:</strong> ${getStatusLabel(data.status)}</p>
+                            <p><strong>Source:</strong> ${getSourceLabel(data.source)} ${data.created_by_admin_name ? `par ${data.created_by_admin_name}` : ''}</p>
+                            <h4 style="margin-top:8px;">Commentaires</h4>
+                            ${(data.comments||[]).map(c => `
+                                <div style=\"padding:8px; background:#f8fafc; border-radius:6px; margin-top:6px;\">
+                                    <p>${c.comment}</p>
+                                    <p style=\"font-size:12px; color:#4a5568;\">Par: ${c.admin_name || 'Système'} • ${new Date(c.created_at).toLocaleString('fr-FR')}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                if (actions) {
+                    actions.innerHTML = '';
+                    if (currentUserRole !== 'viewer') {
+                        actions.innerHTML += `<button class=\"btn-primary\" onclick=\"changeRequestStatus(${id}, 'in_progress')\">Mettre en cours</button>`;
+                        actions.innerHTML += `<button class=\"btn-primary\" onclick=\"changeRequestStatus(${id}, 'completed')\" style=\"background:#059669\">Marquer comme terminée</button>`;
+                        actions.innerHTML += `<button class=\"btn-primary\" onclick=\"changeRequestStatus(${id}, 'cancelled')\" style=\"background:#c53030\">Annuler</button>`;
+                    }
+                }
+            } catch (e) {
+                if (body) body.innerHTML = `<div class=\"empty-state\"><i class=\"fas fa-exclamation-triangle\"></i><p>${e.message}</p></div>`;
+            }
+        }
+
+        function closeRequestModal() {
+            const modal = document.getElementById('request-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function changeRequestStatus(id, status) {
+            try {
+                const res = await fetch(`/api/requests/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status }),
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Erreur');
+                // Rafraîchir la liste des demandes de l'onglet
+                await refreshRequestsList();
+                // Rafraîchir les demandes récentes du tableau de bord
+                await loadRecent('');
+                // Rafraîchir les compteurs de stats du tableau de bord
+                try {
+                    const statsRes = await fetch('/api/admin/stats', { credentials: 'include' });
+                    if (statsRes.ok) {
+                        const stats = await statsRes.json();
+                        const statsCards = document.querySelectorAll('.stats-grid .stat-card .stat-value');
+                        if (statsCards.length >= 3) {
+                            statsCards[0].textContent = stats.total_requests || 0;
+                            const inProgress = Array.isArray(stats.status_distribution) ? (stats.status_distribution.find(s => s.status === 'in_progress')?.count || 0) : 0;
+                            const completed = Array.isArray(stats.status_distribution) ? (stats.status_distribution.find(s => s.status === 'completed')?.count || 0) : 0;
+                            statsCards[1].textContent = inProgress;
+                            statsCards[2].textContent = completed;
+                        }
+                        // Rafraîchir le graphique des analytiques si présent
+                        const chartContainer = document.getElementById('status-chart');
+                        if (chartContainer && Array.isArray(stats.status_distribution)) {
+                            chartContainer.innerHTML = '<canvas id="requestsStatusChart" height="120"></canvas>';
+                            const canvas = document.getElementById('requestsStatusChart');
+                            if (canvas && canvas.getContext) {
+                                const ctx = canvas.getContext('2d');
+                                const labels = stats.status_distribution.map(s => getStatusLabel(s.status));
+                                const dataVals = stats.status_distribution.map(s => s.count);
+                                const colors = stats.status_distribution.map(s => getStatusColor(s.status, 0.7));
+                                const borders = stats.status_distribution.map(s => getStatusColor(s.status, 1));
+                                new Chart(ctx, {
+                                    type: 'bar',
+                                    data: {
+                                        labels,
+                                        datasets: [{
+                                            label: 'Demandes',
+                                            data: dataVals,
+                                            backgroundColor: colors,
+                                            borderColor: borders,
+                                            borderWidth: 1
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        plugins: { legend: { display: false } },
+                                        scales: { y: { beginAtZero: true, ticks: { precision:0 } } }
+                                    }
+                                });
+                            }
+                        }
+                    }
+                } catch (_) { /* no-op */ }
+                closeRequestModal();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        // Modifie aussi la logique pour le graf analytiques
+        function renderStatusChart(stats) {
+            const chartContainer = document.getElementById('status-chart');
+            if (chartContainer && Array.isArray(stats.status_distribution)) {
+                chartContainer.innerHTML = '<canvas id="requestsStatusChart" height="120"></canvas>';
+                const ctx = document.getElementById('requestsStatusChart').getContext('2d');
+                const labels = stats.status_distribution.map(s => getStatusLabel(s.status));
+                const dataVals = stats.status_distribution.map(s => s.count);
+                const colors = stats.status_distribution.map(s => getStatusColor(s.status, 0.7));
+                const borders = stats.status_distribution.map(s => getStatusColor(s.status, 1));
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Demandes',
+                            data: dataVals,
+                            backgroundColor: colors,
+                            borderColor: borders,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { precision:0 } } }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
